@@ -1,150 +1,42 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2575.7">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Particles AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- MediaPipe for high-performance hand tracking -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #050505;
+            font-family: 'Inter', sans-serif;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "three": "https://esm.sh/three@^0.182.0",
+    "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
 </head>
 <body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="en"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;title&gt;AI Particle Hand Controller&lt;/title&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;style&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>body { margin: 0; overflow: hidden; background: #000; font-family: sans-serif; }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>#ui { position: absolute; top: 20px; left: 20px; color: white; pointer-events: none; }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.hint { color: #00ffcc; font-weight: bold; }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>canvas { display: block; }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>#video-container { position: absolute; bottom: 10px; right: 10px; width: 160px; height: 120px; border: 2px solid #333; }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>video { width: 100%; height: 100%; transform: scaleX(-1); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="ui"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;h1&gt;Particle Hand Gestures&lt;/h1&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;p&gt;🖐️ Open Hand: &lt;span class="hint"&gt;Rotate &amp; Move&lt;/span&gt;&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;p&gt;🤏 Pinch: &lt;span class="hint"&gt;Expand / contract System&lt;/span&gt;&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;p&gt;↔️ Hand X-Position: &lt;span class="hint"&gt;Shift Colors (Hue)&lt;/span&gt;&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;p&gt;🔢 Finger Count: &lt;span class="hint"&gt;Switch Shapes (Flower, Saturn, Heart)&lt;/span&gt;&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="video-container"&gt;&lt;video id="webcam" autoplay playsinline&gt;&lt;/video&gt;&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"&gt;&lt;/script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"&gt;&lt;/script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"&gt;&lt;/script&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>// 1. THREE.JS SETUP</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const scene = new THREE.Scene();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const renderer = new THREE.WebGLRenderer({ antialias: true });</p>
-<p class="p1"><span class="Apple-converted-space">        </span>renderer.setSize(window.innerWidth, window.innerHeight);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.body.appendChild(renderer.domElement);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>camera.position.z = 50;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// 2. PARTICLE SYSTEM (SHADERS)</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const particleCount = 15000;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const geometry = new THREE.BufferGeometry();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const positions = new Float32Array(particleCount * 3);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const randoms = new Float32Array(particleCount * 3);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>for (let i = 0; i &lt; particleCount * 3; i++) {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>positions[i] = (Math.random() - 0.5) * 10;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>randoms[i] = Math.random();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));</p>
-<p class="p1"><span class="Apple-converted-space">        </span>geometry.setAttribute('aRandom', new THREE.BufferAttribute(randoms, 3));</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const material = new THREE.ShaderMaterial({</p>
-<p class="p1"><span class="Apple-converted-space">            </span>uniforms: {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>uTime: { value: 0 },</p>
-<p class="p1"><span class="Apple-converted-space">                </span>uScale: { value: 1.0 },</p>
-<p class="p1"><span class="Apple-converted-space">                </span>uHue: { value: 0.5 },</p>
-<p class="p1"><span class="Apple-converted-space">                </span>uShape: { value: 0.0 } // 0: Sphere, 1: Heart, 2: Flower</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>vertexShader: `</p>
-<p class="p1"><span class="Apple-converted-space">                </span>uniform float uTime;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>uniform float uScale;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>uniform float uShape;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>attribute vec3 aRandom;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>varying vec3 vColor;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">                </span>void main() {</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>vec3 pos = position;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>// Example: Heart shape math (simplified)</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>if(uShape &gt; 0.9 &amp;&amp; uShape &lt; 1.1) {</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>float t = aRandom.x * 6.28;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>pos.x = 16.0 * pow(sin(t), 3.0);</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>pos.y = 13.0 * cos(t) - 5.0 * cos(2.0*t) - 2.0 * cos(3.0*t) - cos(4.0*t);</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>pos *= 0.5;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>}</p>
-<p class="p2"><span class="Apple-converted-space">                    </span></p>
-<p class="p1"><span class="Apple-converted-space">                    </span>vec4 mvPosition = modelViewMatrix * vec4(pos * uScale, 1.0);</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>gl_PointSize = 2.0 * (100.0 / -mvPosition.z);</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>gl_Position = projectionMatrix * mvPosition;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>`,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>fragmentShader: `</p>
-<p class="p1"><span class="Apple-converted-space">                </span>uniform float uHue;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>void main() {</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>gl_FragColor = vec4(0.0, 0.8, 1.0, 1.0); // Simplified color</p>
-<p class="p1"><span class="Apple-converted-space">                </span>}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>`,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>transparent: true,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>blending: THREE.AdditiveBlending</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const points = new THREE.Points(geometry, material);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>scene.add(points);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// 3. MEDIAPIPE HAND TRACKING</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const videoElement = document.getElementById('webcam');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const hands = new Hands({locateFile: (file) =&gt; `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`});</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>hands.setOptions({</p>
-<p class="p1"><span class="Apple-converted-space">            </span>maxNumHands: 1,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>modelComplexity: 1,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>minDetectionConfidence: 0.5,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>minTrackingConfidence: 0.5</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>hands.onResults((results) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (results.multiHandLandmarks &amp;&amp; results.multiHandLandmarks.length &gt; 0) {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const hand = results.multiHandLandmarks[0];</p>
-<p class="p1"><span class="Apple-converted-space">                </span>// Map hand movement to Three.js Uniforms</p>
-<p class="p1"><span class="Apple-converted-space">                </span>material.uniforms.uHue.value = hand[8].x;<span class="Apple-converted-space"> </span></p>
-<p class="p2"><span class="Apple-converted-space">                </span></p>
-<p class="p1"><span class="Apple-converted-space">                </span>// Distance between thumb (4) and index (8) for expansion</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const dx = hand[4].x - hand[8].x;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const dy = hand[4].y - hand[8].y;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const dist = Math.sqrt(dx*dx + dy*dy);</p>
-<p class="p1"><span class="Apple-converted-space">                </span>material.uniforms.uScale.value = dist * 10.0;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const cameraUtils = new Camera(videoElement, {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>onFrame: async () =&gt; { await hands.send({image: videoElement}); },</p>
-<p class="p1"><span class="Apple-converted-space">            </span>width: 640, height: 480</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p1"><span class="Apple-converted-space">        </span>cameraUtils.start();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// 4. ANIMATION LOOP</p>
-<p class="p1"><span class="Apple-converted-space">        </span>function animate() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>requestAnimationFrame(animate);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>material.uniforms.uTime.value += 0.05;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>renderer.render(scene, camera);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>animate();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/script&gt;</p>
-<p class="p1">&lt;/body&gt;</p>
-<p class="p1">&lt;/html&gt;</p>
+    <div id="root"></div>
+<script type="module" src="/index.tsx"></script>
 </body>
 </html>
